@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>صانع الريسوسباك</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #111;
+    color: white;
+}
+button {
+    margin: 10px;
+    padding: 15px;
+    font-size: 18px;
+    cursor: pointer;
+}
+.hidden {
+    display: none;
+}
+</style>
+
+</head>
+<body>
+
+<h1>صانع الريسوسباك</h1>
+
+<!-- الصفحة الرئيسية -->
+<div id="main">
+    <button onclick="showJava()">ماينكرافت جافا</button>
+    <button onclick="alert('سيتوفر قريباً')">ماينكرافت بيدروك</button>
+</div>
+
+<!-- اختيار الدقة -->
+<div id="javaMenu" class="hidden">
+    <h2>اختر الدقة</h2>
+    <button onclick="selectRes('128x128')">128×128</button>
+    <button onclick="selectRes('64x64')">64×64</button>
+    <button onclick="selectRes('32x32')">32×32</button>
+    <button onclick="selectRes('16x16')">16×16</button>
+</div>
+
+<!-- صفحة التعديل -->
+<div id="editMenu" class="hidden">
+    <h2 id="resText"></h2>
+
+    <p>السماء:</p>
+    <button onclick="sky = null">افتراضي</button>
+    <input type="file" id="skyInput">
+
+    <p>المؤشر:</p>
+    <input type="file" id="crosshairInput">
+
+    <br><br>
+    <button onclick="createPack()">إنشاء الريسوسباك</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+let sky = null;
+let res = "";
+let crosshair = null;
+
+function showJava() {
+    document.getElementById("main").classList.add("hidden");
+    document.getElementById("javaMenu").classList.remove("hidden");
+}
+
+function selectRes(r) {
+    res = r;
+    document.getElementById("javaMenu").classList.add("hidden");
+    document.getElementById("editMenu").classList.remove("hidden");
+    document.getElementById("resText").innerText = "الدقة الحالية: " + r;
+}
+
+document.getElementById("skyInput").addEventListener("change", e => {
+    sky = e.target.files[0];
+});
+
+document.getElementById("crosshairInput").addEventListener("change", e => {
+    crosshair = e.target.files[0];
+});
+
+function createPack() {
+
+    let zip = new JSZip();
+
+    // pack.mcmeta
+    zip.file("pack.mcmeta", JSON.stringify({
+        pack: {
+            pack_format: 15,
+            description: "تم إنشاؤه بواسطة صانع الريسوسباك"
+        }
+    }, null, 2));
+
+    // السماء
+    if (sky) {
+        zip.file("assets/minecraft/textures/environment/sky.png", sky);
+    }
+
+    // المؤشر
+    if (crosshair) {
+        zip.file("assets/minecraft/textures/gui/icons.png", crosshair);
+    }
+
+    zip.generateAsync({type:"blob"}).then(function(content) {
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(content);
+        a.download = "resource_pack.zip";
+        a.click();
+    });
+}
+</script>
+
+</body>
+</html>
